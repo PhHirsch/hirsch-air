@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Hirsch Air · Online Check-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap">
+<style>
+  /* ===== EINSTELLUNGEN (siehe Anleitung) ===== */
+  :root{
+    --ink:#1C2B28; --ivory:#F8F4EC; --sand:#E7E2D8; --gold:#8A6B32; --gold-l:#D4B97E;
+    --muted:#6E6352; --line:#E2D7C2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--sand);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:540px;margin:0 auto;padding:0 0 48px}
+  .serif{font-family:'Cormorant Garamond',Georgia,serif}
+  .kicker{font-size:10px;letter-spacing:.24em;text-transform:uppercase;font-weight:600}
+
+  /* Hero */
+  .hero{position:relative;height:300px;overflow:hidden}
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 60%}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,24,22,.6) 0%,rgba(16,24,22,0) 40%,rgba(16,24,22,.15) 60%,rgba(16,24,22,.9) 100%)}
+  .hero .top,.hero .bottom{position:absolute;left:24px;right:24px;z-index:1;color:#F4EBDA}
+  .hero .top{top:calc(18px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+  .hero .top span{font-size:26px;font-weight:600;letter-spacing:.04em}
+  .hero .bottom{bottom:22px}
+  .hero .bottom .kicker{color:var(--gold-l)}
+  .hero h1{margin:6px 0 0;font-size:34px;font-weight:600;line-height:1.05}
+
+  .card{background:var(--ivory);margin:16px 16px 0;border-radius:16px;padding:22px 20px;box-shadow:0 4px 18px rgba(28,43,40,.10)}
+  .card.dark{background:var(--ink);color:#F4EBDA}
+
+  /* Countdown */
+  .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;text-align:center}
+  .cd div{border:1px solid rgba(212,185,126,.35);border-radius:10px;padding:10px 0 8px}
+  .cd b{display:block;font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;line-height:1;color:#F4EBDA}
+  .cd small{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-l)}
+
+  /* Flugdaten */
+  .route{display:flex;align-items:flex-end;gap:12px;margin:14px 0 4px}
+  .route .code{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:600;line-height:.95}
+  .route .sub{font-size:12px;color:var(--muted);margin-top:4px}
+  .route .mid{flex:1;display:flex;align-items:center;gap:6px;margin-bottom:22px}
+  .route .mid i{flex:1;height:1px;background:#C9B48A}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+  .lbl{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 3px}
+  .val{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;margin:0;line-height:1.15}
+
+  /* Massage-Auswahl */
+  h2{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;margin:6px 0 4px;line-height:1.1}
+  .intro{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 16px}
+  .opt{display:block;border:1px solid var(--line);border-radius:12px;padding:14px 14px 14px 46px;margin-bottom:10px;position:relative;cursor:pointer;background:#FFFDF8;transition:border-color .15s,box-shadow .15s}
+  .opt input[type=radio]{position:absolute;left:16px;top:17px;width:18px;height:18px;accent-color:var(--gold);margin:0}
+  .opt .name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;line-height:1.15;display:block}
+  .opt .desc{font-size:13px;line-height:1.45;color:var(--muted);display:block;margin-top:4px}
+  .opt .dur{font-size:11px;letter-spacing:.08em;color:var(--gold);font-weight:600;display:block;margin-top:6px}
+  .opt.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  .pills{display:none;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .opt.on .pills{display:flex}
+  .pill{position:relative}
+  .pill input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+  .pill span{display:inline-block;min-width:88px;text-align:center;padding:9px 14px;border:1px solid #C9B48A;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink)}
+  .pill input:checked + span{background:var(--ink);border-color:var(--ink);color:#F4EBDA}
+  .pill input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+
+  label.field{display:block;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:18px 0 6px}
+  textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;background:#FFFDF8;color:var(--ink);resize:vertical}
+  .btn{display:block;width:100%;margin-top:18px;min-height:52px;border:0;border-radius:12px;background:var(--ink);color:#F4EBDA;font:600 13px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .err{color:#9B2C1F;font-size:13px;margin:10px 0 0;min-height:1em}
+
+  /* Bestätigung */
+  .done{text-align:center}
+  .done .seal{width:64px;height:64px;margin:4px auto 10px;border:1px solid var(--gold-l);border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .done h2{color:#F4EBDA}
+  .done p{font-size:14px;line-height:1.55;color:#DCCFB6;margin:10px 0 0}
+  .done .choice{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--gold-l);margin-top:14px}
+  .done .quote{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:21px;color:#F4EBDA;margin-top:18px}
+  .link{background:none;border:0;color:var(--gold-l);font:500 12px Inter,sans-serif;text-decoration:underline;margin-top:18px;cursor:pointer;padding:10px}
+  footer{text-align:center;font-size:11px;color:var(--muted);margin-top:28px;letter-spacing:.06em}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <img src="therme.jpg" alt="Abendlicher Ruhegarten der Bali-Therme mit Liegen und Laternen">
+    <div class="top">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4B97E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16l20-6-3-2-7 2-5-5-2 1 3 5-4 1-2-2-1 1 2 3z"/></svg>
+      <span class="serif">Hirsch Air</span>
+    </div>
+    <div class="bottom">
+      <div class="kicker">Online Check-in · Flug HA 3001</div>
+      <h1 class="serif">Willkommen an Bord, Pia.</h1>
+    </div>
+  </header>
+
+  <!-- Countdown -->
+  <section class="card dark" aria-labelledby="cd-title">
+    <div class="kicker" id="cd-title" style="color:#D4B97E">Abflug nach Bali in</div>
+    <div class="cd" id="cd" role="timer" aria-live="off">
+      <div><b id="cd-d">–</b><small>Tage</small></div>
+      <div><b id="cd-h">–</b><small>Std.</small></div>
+      <div><b id="cd-m">–</b><small>Min.</small></div>
+      <div><b id="cd-s">–</b><small>Sek.</small></div>
+    </div>
+    <p id="cd-done" class="serif" style="font-size:22px;font-style:italic;margin:14px 0 0" hidden>Heute ist Abflug – gute Reise!</p>
+  </section>
+
+  <!-- Flugdaten -->
+  <section class="card" aria-label="Flugdaten">
+    <div class="kicker" style="color:var(--gold)">Ihre Reise</div>
+    <div class="route">
+      <div><div class="code">HXT</div><div class="sub">Höxter</div></div>
+      <div class="mid" aria-hidden="true"><i></i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A6B32" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-6-3-2-7 2-5-5-2 1 3 5-4 1-2-2-1 1 2 3z"/></svg><i></i></div>
+      <div style="text-align:right"><div class="code" style="color:var(--gold)">BALI</div><div class="sub">Bali-Therme, Bad Oeynhausen</div></div>
+    </div>
+    <div class="facts">
+      <div><p class="lbl">Passagiere</p><p class="val">Pia &amp; Philip</p></div>
+      <div><p class="lbl">Datum</p><p class="val">Sa, 30.01.2027</p></div>
+      <div><p class="lbl">Klasse</p><p class="val">First Class</p></div>
+      <div><p class="lbl">Dresscode</p><p class="val">Bademantel</p></div>
+    </div>
+  </section>
+
+  <!-- Auswahl -->
+  <section class="card" id="form-card" aria-labelledby="sel-title">
+    <div class="kicker" style="color:var(--gold)">Bordservice</div>
+    <h2 id="sel-title">Wählen Sie Ihre Massage</h2>
+    <p class="intro">Zu Ihrem Flug gehört eine Massage nach Wahl. Bitte treffen Sie Ihre Auswahl – die Crew kümmert sich um alles Weitere.</p>
+    <form id="form" novalidate>
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend class="kicker" style="color:var(--muted);margin-bottom:10px">Massage</legend>
+        <div id="list"></div>
+      </fieldset>
+      <label class="field" for="note">Nachricht an die Crew (optional)</label>
+      <textarea id="note" name="note" placeholder="z. B. Wunschduft, Uhrzeit …"></textarea>
+      <button class="btn" type="submit" id="submit" disabled>Check-in abschließen</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- Bestätigung -->
+  <section class="card dark done" id="done" hidden aria-live="polite">
+    <div class="seal" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D4B97E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <div class="kicker" style="color:#D4B97E">Check-in erfolgreich</div>
+    <h2>Vielen Dank, Pia.</h2>
+    <div class="choice" id="done-choice"></div>
+    <p>Ihre Auswahl ist bei uns eingegangen.</p>
+    <p class="quote">Um Ihre Buchung kümmern wir uns höchstpersönlich.</p>
+    <p style="margin-top:16px">Wir freuen uns, Sie am 30. Januar an Bord begrüßen zu dürfen.</p>
+    <button class="link" type="button" id="change">Auswahl ändern</button>
+  </section>
+
+  <footer>Hirsch Air · Flug HA 3001 · Höxter – Bali</footer>
+</div>
+
+<script>
+/* ================== EINSTELLUNGEN ==================
+   1) ntfy-Thema für die Push-Nachricht aufs Handy.
+      In der ntfy-App genau dieses Thema abonnieren.        */
+const NTFY_TOPIC = "ha3001-1d697b31aaf090be";
+/* 2) Abflugzeit für den Countdown                           */
+const DEPARTURE = new Date("2027-01-30T09:00:00+01:00");
+/* =================================================== */
+
+const MASSAGES = [
+  {id:"bali",      name:"Balinesische Massage", durs:[25,50], desc:"Die Hausmassage: warmes Lotusöl, asiatische Grifftechniken und Streichungen entlang der Meridiane."},
+  {id:"lulur",     name:"Balinesische Lulur-Zeremonie", durs:[75], desc:"Balinesisches Schönheitsritual: Ganzkörper-Peeling mit Meersalz und Orange, danach 50 Minuten balinesische Massage."},
+  {id:"honig",     name:"Honig Sinnlichkeit", durs:[75], desc:"Ganzkörpermassage mit Honig-Ingwer-Öl, Rückenpackung mit Lavendel-Honig-Creme und Hyaluron-Gesichtsmaske."},
+  {id:"aroma",     name:"Aromaölmassage", durs:[25,50], desc:"Tiefenentspannende Massage mit ätherischen Ölen – den Duft wählen Sie selbst."},
+  {id:"abhyanga",  name:"Abhyanga – indische Ganzkörpermassage", durs:[50], desc:"Sanfte Ganzkörpermassage mit warmem Bio-Sesamöl."},
+  {id:"klassisch", name:"Klassische Ganzkörpermassage", durs:[50], desc:"Schwedische Massagetechniken mit duftfreien Ölen – löst Verspannungen."},
+  {id:"ruecken",   name:"Entspannungsrückenmassage", durs:[25], desc:"Lockert Rücken- und Nackenmuskulatur."},
+  {id:"gesicht",   name:"Gesichts- & Nackenmassage", durs:[20], desc:"Entspannt Nacken und Gesichtsmuskulatur."},
+  {id:"fussreflex",name:"Fußreflexzonenmassage", durs:[25,50], desc:"Gezielte Druckpunktmassage der Fußreflexzonen nach traditioneller chinesischer Lehre."},
+  {id:"fuss",      name:"Fußentspannungsmassage", durs:[20], desc:"Wohltuende, lockernde Massage für die Füße."},
+  {id:"sport",     name:"Sportmassage", durs:[25], desc:"Gezielt für beanspruchte Muskeln – lockert und regeneriert."}
+];
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem("ha3001") || "null"); } catch(e){ return null; } },
+  set(v){ try { localStorage.setItem("ha3001", JSON.stringify(v)); } catch(e){} },
+  clear(){ try { localStorage.removeItem("ha3001"); } catch(e){} }
+};
+
+/* ---- Liste aufbauen ---- */
+const list = $("list");
+MASSAGES.forEach((m) => {
+  const lab = document.createElement("label");
+  lab.className = "opt"; lab.dataset.id = m.id;
+  const durText = m.durs.map(d => d + " Min.").join(" oder ");
+  let pills = "";
+  if (m.durs.length > 1) {
+    pills = '<span class="pills" role="radiogroup" aria-label="Dauer">' +
+      m.durs.map((d,i) => `<span class="pill"><input type="radio" name="dur-${m.id}" value="${d}" ${i===m.durs.length-1?"checked":""} aria-label="${d} Minuten"><span>${d} Minuten</span></span>`).join("") +
+      "</span>";
+  }
+  lab.innerHTML = `<input type="radio" name="massage" value="${m.id}">
+    <span class="name">${m.name}</span>
+    <span class="desc">${m.desc}</span>
+    <span class="dur">${durText}</span>${pills}`;
+  list.appendChild(lab);
+});
+
+list.addEventListener("change", (e) => {
+  if (e.target.name === "massage") {
+    document.querySelectorAll(".opt").forEach(o => o.classList.toggle("on", o.dataset.id === e.target.value));
+    $("submit").disabled = false;
+    $("err").textContent = "";
+  }
+});
+
+function currentChoice(){
+  const sel = document.querySelector('input[name="massage"]:checked');
+  if (!sel) return null;
+  const m = MASSAGES.find(x => x.id === sel.value);
+  let dur = m.durs[m.durs.length-1];
+  const d = document.querySelector(`input[name="dur-${m.id}"]:checked`);
+  if (d) dur = Number(d.value);
+  return { id:m.id, name:m.name, dur, label:`${m.name} (${dur} Min.)` };
+}
+
+/* ---- Absenden ---- */
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const c = currentChoice();
+  if (!c) { $("err").textContent = "Bitte wählen Sie eine Massage aus."; return; }
+  const note = $("note").value.trim();
+  const btn = $("submit");
+  btn.disabled = true; btn.textContent = "Wird übermittelt …"; $("err").textContent = "";
+
+  try {
+    const res = await fetch("https://ntfy.sh/", {
+      method: "POST",
+      body: JSON.stringify({
+        topic: NTFY_TOPIC,
+        title: "Pia hat eingecheckt ✈",
+        message: "Massage: " + c.label + "\nNachricht: " + (note || "–"),
+        tags: ["airplane"],
+        priority: 4
+      })
+    });
+    if (!res.ok) throw new Error("send failed");
+    store.set({ label:c.label, at:Date.now() });
+    showDone(c.label);
+  } catch (err) {
+    $("err").textContent = "Die Verbindung zum Bordcomputer ist kurz gestört. Bitte versuchen Sie es gleich noch einmal.";
+    btn.disabled = false;
+  } finally {
+    btn.textContent = "Check-in abschließen";
+  }
+});
+
+function showDone(label){
+  $("done-choice").textContent = label;
+  $("form-card").hidden = true;
+  $("done").hidden = false;
+  $("done").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+$("change").addEventListener("click", () => {
+  store.clear();
+  $("done").hidden = true;
+  $("form-card").hidden = false;
+  $("submit").disabled = !document.querySelector('input[name="massage"]:checked');
+});
+
+const saved = store.get();
+if (saved && saved.label) {
+  $("done-choice").textContent = saved.label;
+  $("form-card").hidden = true;
+  $("done").hidden = false;
+}
+
+/* ---- Countdown ---- */
+function tick(){
+  const ms = DEPARTURE - new Date();
+  if (ms <= 0) { $("cd").hidden = true; $("cd-done").hidden = false; return; }
+  const s = Math.floor(ms/1000);
+  $("cd-d").textContent = Math.floor(s/86400);
+  $("cd-h").textContent = String(Math.floor(s%86400/3600)).padStart(2,"0");
+  $("cd-m").textContent = String(Math.floor(s%3600/60)).padStart(2,"0");
+  $("cd-s").textContent = String(s%60).padStart(2,"0");
+}
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
